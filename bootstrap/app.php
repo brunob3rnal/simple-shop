@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // Un usuario con sesión que abre /login o /register va al catálogo, como tras iniciar sesión.
+        $middleware->redirectUsersTo('/');
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,

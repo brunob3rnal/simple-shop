@@ -44,6 +44,16 @@ El formulario de `/register` pide nombre, edad (entero de 1 a 120), email y cont
 - **Edad:** columna `age` (opcional en la base de datos, obligatoria en el formulario).
 - **Verificación de email desactivada** en el Sprint 1: ninguna ruta pide el email verificado y el registro no envía ningún correo. La columna `email_verified_at` se queda en la base de datos.
 
+## Iniciar sesión (BRAVOBRAVO-12)
+
+Se entra con email y contraseña desde `/login` (enlace "Log in" de la cabecera).
+
+- **Destino:** con datos correctos va al catálogo (`/`); si venía de una página que pedía sesión, vuelve a ella. Lo mismo vale para el reto de verificación en dos pasos (2FA) y para los passkeys. El destino se configura en `config/fortify.php` (`redirects.login`) y los passkeys lo heredan.
+- **Errores:** datos incorrectos, email o contraseña vacíos y email con formato inválido muestran el mismo texto, `Uno de los campos es incorrecto. Reinténtalo`, debajo del campo de email. El texto está en `lang/en/auth.php` (clave `failed`, en español hasta la Story del Sprint 2 "Idioma de la interfaz"). El formulario lleva `novalidate` para que el navegador no muestre sus propios avisos. El mensaje de bloqueo por intentos fallidos no se ha tocado.
+- **Cabecera:** el usuario con sesión ve "Dashboard" y "Cerrar sesión"; al cerrar sesión vuelve al catálogo y el carrito se vacía. Iniciar sesión conserva el carrito.
+- **Con sesión iniciada**, abrir `/login` o `/register` redirige al catálogo.
+- Siguen igual que en el starter: "Remember me", "Forgot your password?", passkeys, 2FA y "Sign up".
+
 ## Stripe (spike, BRAVOBRAVO-15)
 
 Prueba de concepto de pago con **Stripe Checkout alojado** en **modo prueba**.

@@ -77,6 +77,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Redirects
+    |--------------------------------------------------------------------------
+    |
+    | Where to send the user after an action. After logging in (normal login,
+    | two-factor challenge and passkeys all use this value) the user goes to the
+    | catalog, or back to the page that asked for a session ("intended").
+    |
+    */
+
+    'redirects' => [
+        'login' => '/',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain
     |--------------------------------------------------------------------------
     |
