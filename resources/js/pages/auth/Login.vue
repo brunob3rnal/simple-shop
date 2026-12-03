@@ -44,11 +44,13 @@ defineProps<{
     <PasskeyVerify />
     <!-- @end-chisel-passkeys -->
 
+    <!-- novalidate: que el navegador no tape con sus avisos el mensaje exacto del servidor. -->
     <Form
         v-bind="store.form()"
         :reset-on-success="['password']"
         v-slot="{ errors, processing }"
         class="flex flex-col gap-6"
+        novalidate
     >
         <div class="grid gap-6">
             <div class="grid gap-2">

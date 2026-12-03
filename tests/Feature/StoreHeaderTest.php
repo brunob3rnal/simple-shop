@@ -75,6 +75,39 @@ class StoreHeaderTest extends TestCase
         $this->assertLessThan(strpos($header, 'Carrito'), strpos($header, '$page.props.name'));
     }
 
+    // Criterio 5 de specs/iniciar-sesion.md: "Cerrar sesion" solo para el usuario con sesion.
+    public function test_the_header_has_a_log_out_link_only_for_users_with_a_session()
+    {
+        $layout = $this->layout();
+
+        $this->assertStringContainsString('Cerrar sesión', $layout);
+        $this->assertMatchesRegularExpression("/import \{[^}]*\blogout\b[^}]*\} from '@\/routes';/", $layout);
+
+        $userStart = strpos($layout, 'v-if="$page.props.auth.user"');
+        $guestStart = strpos($layout, '<template v-else>');
+        $this->assertNotFalse($userStart);
+        $this->assertNotFalse($guestStart);
+
+        $userBlock = substr($layout, $userStart, $guestStart - $userStart);
+        $guestBlock = substr($layout, $guestStart);
+
+        // El usuario con sesion ve "Dashboard" junto a "Cerrar sesion"; el visitante no ve "Cerrar sesion".
+        $this->assertStringContainsString('Dashboard', $userBlock);
+        $this->assertStringContainsString('Cerrar sesión', $userBlock);
+        $this->assertStringContainsString(':href="logout()"', $userBlock);
+        $this->assertStringContainsString('as="button"', $userBlock);
+        $this->assertStringNotContainsString('Cerrar sesión', $guestBlock);
+        $this->assertStringContainsString('Log in', $guestBlock);
+    }
+
+    public function test_logging_out_from_the_header_clears_the_client_cache_like_the_dashboard_menu()
+    {
+        $layout = $this->layout();
+
+        $this->assertStringContainsString('router.flushAll()', $layout);
+        $this->assertStringContainsString('@click="handleLogout"', $layout);
+    }
+
     public function test_the_store_name_does_not_depend_on_being_logged_in()
     {
         $layout = $this->layout();

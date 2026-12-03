@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { Toaster } from '@/components/ui/sonner';
-import { dashboard, home, login } from '@/routes';
+import { dashboard, home, login, logout } from '@/routes';
 import cart from '@/routes/cart';
 /* @chisel-registration */
 import { register } from '@/routes';
 /* @end-chisel-registration */
+
+// Igual que el menú del dashboard: al cerrar sesión se limpia la caché del cliente.
+const handleLogout = () => {
+    router.flushAll();
+};
 </script>
 
 <template>
@@ -25,13 +30,23 @@ import { register } from '@/routes';
                 >
                     Carrito
                 </Link>
-                <Link
-                    v-if="$page.props.auth.user"
-                    :href="dashboard()"
-                    class="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
-                >
-                    Dashboard
-                </Link>
+                <template v-if="$page.props.auth.user">
+                    <Link
+                        :href="dashboard()"
+                        class="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
+                    >
+                        Dashboard
+                    </Link>
+                    <Link
+                        :href="logout()"
+                        as="button"
+                        @click="handleLogout"
+                        class="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
+                        data-test="logout-button"
+                    >
+                        Cerrar sesión
+                    </Link>
+                </template>
                 <template v-else>
                     <Link
                         :href="login()"
