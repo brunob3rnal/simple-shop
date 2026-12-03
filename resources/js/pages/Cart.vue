@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { Button } from '@/components/ui/button';
+import checkout from '@/routes/cart/checkout';
 
 type CartLine = {
     id: number;
@@ -15,11 +18,35 @@ defineProps<{
     total_cents: number;
     total_label: string;
     emptyMessage: string | null;
+    payLabel: string | null;
+    checkoutMessage: string | null;
 }>();
+
+const processing = ref(false);
+
+// No se envía ningún precio: el servidor cobra lo que hay en el carrito.
+function pay() {
+    router.post(
+        checkout.store.url(),
+        {},
+        {
+            onStart: () => (processing.value = true),
+            onFinish: () => (processing.value = false),
+        },
+    );
+}
 </script>
 
 <template>
     <Head title="Carrito" />
+
+    <p
+        v-if="checkoutMessage"
+        class="mb-6 rounded-md bg-green-100 p-3 text-sm font-medium text-green-900"
+        role="status"
+    >
+        {{ checkoutMessage }}
+    </p>
 
     <h1 class="mb-6 text-2xl font-medium">Carrito</h1>
 
@@ -64,5 +91,11 @@ defineProps<{
                 </tr>
             </tfoot>
         </table>
+
+        <div v-if="payLabel" class="mt-6 flex justify-end">
+            <Button :disabled="processing" @click="pay">
+                {{ payLabel }}
+            </Button>
+        </div>
     </div>
 </template>

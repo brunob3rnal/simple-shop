@@ -15,6 +15,8 @@ class CartController extends Controller
 
     private const EMPTY_MESSAGE = 'Tu carrito está vacío';
 
+    private const PAY_LABEL = 'Pagar';
+
     public function show(CartService $cart): Response
     {
         $lines = $cart->lines();
@@ -32,6 +34,9 @@ class CartController extends Controller
             'total_cents' => $total,
             'total_label' => Money::usd($total),
             'emptyMessage' => $lines->isEmpty() ? self::EMPTY_MESSAGE : null,
+            // Sin productos no hay botón "Pagar" (checkout.md, criterio 6).
+            'payLabel' => $lines->isEmpty() ? null : self::PAY_LABEL,
+            'checkoutMessage' => session('checkoutMessage'),
         ]);
     }
 
