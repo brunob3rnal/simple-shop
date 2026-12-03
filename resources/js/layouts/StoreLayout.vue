@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronLeft } from '@lucide/vue';
 import { Link, router } from '@inertiajs/vue3';
 import { Toaster } from '@/components/ui/sonner';
 import { dashboard, home, login, logout } from '@/routes';
@@ -20,7 +21,17 @@ const handleLogout = () => {
         <header
             class="mb-6 flex w-full max-w-4xl items-center justify-between text-sm"
         >
-            <Link :href="home()" class="text-base font-medium">
+            <Link
+                :href="home()"
+                class="group inline-flex items-center gap-1 text-base font-medium"
+            >
+                <!-- Flecha de volver al catálogo; en el catálogo no hay a dónde volver. -->
+                <ChevronLeft
+                    v-if="$page.component !== 'Catalog'"
+                    class="size-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none"
+                    aria-hidden="true"
+                    data-test="back-chevron"
+                />
                 {{ $page.props.name }}
             </Link>
             <nav class="flex items-center gap-4">

@@ -60,8 +60,28 @@ class StoreHeaderTest extends TestCase
         $this->assertStringContainsString('{{ $page.props.name }}', $layout);
         // Enlaza a la ruta `home` (/) generada por Wayfinder.
         $this->assertMatchesRegularExpression("/import \{[^}]*\bhome\b[^}]*\} from '@\/routes';/", $layout);
-        $this->assertMatchesRegularExpression('/<Link\s+:href="home\(\)"[^>]*>\s*\{\{ \$page\.props\.name \}\}\s*<\/Link>/s', $layout);
+        $this->assertMatchesRegularExpression('/<Link\s+:href="home\(\)"[^>]*>.*?\{\{ \$page\.props\.name \}\}\s*<\/Link>/s', $layout);
         $this->assertSame('/', route('home', absolute: false));
+    }
+
+    // Criterio 13 de specs/carrito.md: flecha de volver antes del nombre, salvo en el catalogo.
+    public function test_the_store_name_has_a_back_chevron_except_on_the_catalog()
+    {
+        $layout = $this->layout();
+
+        $link = substr($layout, strpos($layout, ':href="home()"'), strpos($layout, '</Link>') - strpos($layout, ':href="home()"'));
+
+        $this->assertMatchesRegularExpression("/import \{[^}]*\bChevronLeft\b[^}]*\} from '@lucide\/vue';/", $layout);
+        // La flecha va dentro del enlace a / y antes del nombre.
+        $this->assertLessThan(strpos($link, '$page.props.name'), strpos($link, '<ChevronLeft'));
+        $this->assertStringContainsString('v-if="$page.component !== \'Catalog\'"', $link);
+        // Se desliza a la izquierda al pasar el raton, salvo con movimiento reducido.
+        $this->assertStringContainsString('group-hover:-translate-x-0.5', $link);
+        $this->assertStringContainsString('motion-reduce:transition-none', $link);
+
+        // El catalogo y el carrito usan este layout, con estos nombres de componente.
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->component('Catalog'));
+        $this->get(route('cart.show'))->assertInertia(fn (Assert $page) => $page->component('Cart'));
     }
 
     public function test_the_store_name_is_on_the_left_of_the_header_before_the_navigation()

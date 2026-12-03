@@ -41,7 +41,7 @@ Cada criterio debe poder comprobarse con sí o no, y tener al menos un test.
 10. En la cabecera hay un enlace **"Carrito"**, sin contador, que lleva a `/carrito`.
 11. Al agregar un producto el usuario se queda en el catálogo y ve el texto exacto: `Producto agregado al carrito`
 12. Con el carrito vacío se muestra el texto exacto: `Tu carrito está vacío`
-13. En la cabecera, a la izquierda, está el nombre de la tienda, `Mi Tienda`, con un enlace a `/`. Se ve igual para visitantes y para usuarios con sesión.
+13. En la cabecera, a la izquierda, está el nombre de la tienda, `Mi Tienda`, con un enlace a `/`. Se ve igual para visitantes y para usuarios con sesión. Fuera del catálogo, antes del nombre hay una flecha `‹` de volver, que se desliza un poco a la izquierda al pasar el ratón; en el catálogo no se muestra.
 
 ## Mensajes exactos
 
