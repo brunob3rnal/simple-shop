@@ -6,7 +6,6 @@
 | Epic         | Checkout y pagos |
 | Sprint       | Sprint 2         |
 | Story points | 5                |
-| Estado       | Por hacer        |
 
 ## Descripción
 

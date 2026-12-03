@@ -6,7 +6,6 @@
 | Epic         | Login y registro |
 | Sprint       | Sprint 1         |
 | Story points | 3                |
-| Estado       | Por hacer        |
 
 ## Descripción
 

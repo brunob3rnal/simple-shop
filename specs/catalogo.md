@@ -6,7 +6,6 @@
 | Epic         | Catálogo      |
 | Sprint       | Sprint 1      |
 | Story points | 2             |
-| Estado       | Por hacer     |
 
 ## Descripción
 
