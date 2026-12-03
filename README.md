@@ -54,10 +54,9 @@ Se entra con email y contraseña desde `/login` (enlace "Log in" de la cabecera)
 - **Con sesión iniciada**, abrir `/login` o `/register` redirige al catálogo.
 - Siguen igual que en el starter: "Remember me", "Forgot your password?", passkeys, 2FA y "Sign up".
 
-## Stripe (spike, BRAVOBRAVO-15)
+## Checkout con Stripe (BRAVOBRAVO-15)
 
-Prueba de concepto de pago con **Stripe Checkout alojado** en **modo prueba**.
-Página del spike: `/spike/stripe` (producto y precio fijos, sin login ni carrito).
+Pago del carrito con **Stripe Checkout alojado** en **modo prueba**. Para pagar hay que iniciar sesión; el catálogo y el carrito funcionan sin sesión.
 
 ### Claves necesarias
 
@@ -68,14 +67,14 @@ Página del spike: `/spike/stripe` (producto y precio fijos, sin login ni carrit
 - Va solo en el `.env` local. Está vacía en `.env.example`. **Nunca** se sube al repo.
 - No hacen falta la clave publicable, el Stripe CLI ni webhooks: el usuario es redirigido a la página de pago de Stripe.
 
-### Cómo se confirma el pago
+### Cómo funciona
 
-1. `POST /spike/stripe/checkout` crea una sesión de Checkout con el monto fijo del **servidor** (1999 centavos = 19.99 USD) y redirige a Stripe.
-2. Al pagar, Stripe vuelve a `/spike/stripe/success?session_id=cs_test_...`.
-3. El servidor **consulta a Stripe** esa sesión (`payment_status === 'paid'`). Solo entonces muestra `Compra realizada exitosamente`. El `session_id` de la URL no se considera prueba de pago por sí solo.
-4. Si el usuario cancela, Stripe vuelve a `/spike/stripe/cancel`, que redirige a la página del spike sin cambios.
+1. En `/carrito` el botón **Pagar** (solo si hay productos) hace `POST /carrito/pagar`. Sin sesión, lleva a iniciar sesión y al entrar vuelve al carrito.
+2. El servidor crea una sesión de Checkout con **una línea por producto**: nombre, cantidad y precio unitario en centavos USD, tomados de `CartService` y de la base de datos. El navegador no envía ningún precio. El id de esa sesión se guarda en la sesión de Laravel y se redirige a Stripe.
+3. Al pagar, Stripe vuelve a `/carrito/pagar/exito?session_id=cs_test_...`. El servidor solo acepta el id que guardó y **le pregunta a Stripe** si quedó pagada (`payment_status === 'paid'`). Entonces vacía el carrito y muestra `Compra realizada exitosamente` arriba del carrito.
+4. Con la tarjeta rechazada, Stripe muestra el error en su página y el usuario puede reintentar o cancelar. Al cancelar, Stripe vuelve a `/carrito/pagar/cancelar`, que lleva al carrito sin cambios.
 
-Confirmar al volver de Stripe es una decisión del Sprint 1: si el usuario cierra la pestaña antes de volver, la app no se entera del pago. La confirmación con webhook queda para el Sprint 2.
+El pago se confirma al volver de Stripe: si el usuario cierra la pestaña antes de volver, la app no se entera del pago. La confirmación con webhook es la Story BRAVOBRAVO-28. El pedido todavía no se guarda en la base de datos (BRAVOBRAVO-16).
 
 ### Tarjetas de prueba
 
@@ -89,7 +88,7 @@ Cualquier fecha futura y cualquier CVC.
 ### Tests
 
 ```
-php artisan test --filter=StripeSpikeTest
+php artisan test --filter=CheckoutTest
 ```
 
 Los tests no llaman a Stripe: sustituyen `StripeGateway` por un mock.
