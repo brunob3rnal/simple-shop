@@ -4,7 +4,7 @@
 | ------------ | ---------------- |
 | Jira         | BRAVOBRAVO-15    |
 | Epic         | Checkout y pagos |
-| Sprint       | Sprint 1         |
+| Sprint       | Sprint 2         |
 | Story points | 5                |
 | Estado       | Por hacer        |
 
@@ -45,10 +45,10 @@ Cada criterio debe poder comprobarse con sí o no, y tener al menos un test.
 
 El mensaje de tarjeta rechazada lo muestra Stripe en su página, no la tienda.
 
-## Fuera de alcance (Sprint 1)
+## Fuera de alcance
 
 - Tarjetas reales y modo producción de Stripe.
-- Confirmación del pago con webhook (Story aparte en el Backlog).
+- Confirmación del pago con webhook: Story aparte "Confirmar pagos con webhook de Stripe" (BRAVOBRAVO-28).
 - Otras monedas distintas de USD.
 - Cupones, envíos e impuestos.
 - Guardar el pedido en la base de datos: lo cubre la Story "Guardar pedido" (BRAVOBRAVO-16).
@@ -56,8 +56,13 @@ El mensaje de tarjeta rechazada lo muestra Stripe en su página, no la tienda.
 ## Decisiones tomadas
 
 - Hay que iniciar sesión para pagar. El catálogo y el carrito sí funcionan sin sesión.
-- En el Sprint 1 el pago se confirma al volver de Stripe. El webhook queda para el Sprint 2.
-- El carrito vive en la sesión de Laravel durante el Sprint 1.
+- El pago se confirma al volver de Stripe: el servidor le pregunta a Stripe si la sesión quedó pagada. El webhook es una Story aparte (BRAVOBRAVO-28).
+- El carrito vive en la sesión de Laravel.
+- A Stripe se le envía **una línea por producto** (nombre, cantidad y precio unitario en centavos), con los precios tomados de `CartService` en el servidor.
+- El servidor guarda el id de la sesión de Stripe que creó y solo acepta ese id al volver: un `session_id` ajeno no muestra el mensaje ni vacía el carrito.
+- El mensaje `Compra realizada exitosamente` se muestra arriba de la página del carrito (ya vacío) al volver de Stripe.
+- Al cancelar en Stripe se vuelve a la página del carrito.
+- El spike (`/spike/stripe`) se retira dentro de esta Story, en un commit aparte, cuando el checkout real funcione.
 - Se usa la **página de pago alojada por Stripe** (Stripe Checkout), no un formulario propio: es más simple y los datos de tarjeta nunca pasan por la tienda. Por eso el error de tarjeta rechazada lo muestra Stripe.
 
 ## Preguntas abiertas
